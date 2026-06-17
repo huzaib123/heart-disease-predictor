@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heart Disease Predictor</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --nvidia-green: #76b900;
+      --nvidia-green-hover: #88d400;
+      --bg-dark: #0a0a0a;
+      --panel-bg: #111111;
+      --border-color: #222222;
+      --text-main: #f0f0f0;
+      --text-muted: #888888;
+      --input-bg: #000000;
+      --danger-color: #ff3b3b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 100% 0%, rgba(118, 185, 0, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 0% 100%, rgba(118, 185, 0, 0.03) 0%, transparent 40%);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 60px 20px;
+    }
+
+    .container {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--nvidia-green);
+      border-radius: 8px;
+      padding: 50px;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 45px;
+    }
+
+    .logo-mark {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 20px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--nvidia-green), #4a7500);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 20px rgba(118, 185, 0, 0.3);
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    .section-title {
+      color: var(--nvidia-green);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin: 40px 0 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field.full { grid-column: span 2; }
+
+    label {
+      color: #bbbbbb;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    input {
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 14px 16px;
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--nvidia-green);
+      box-shadow: 0 0 0 1px var(--nvidia-green);
+    }
+
+    input::placeholder { color: #444444; }
+
+    button {
+      width: 100%;
+      margin-top: 45px;
+      padding: 16px;
+      background: var(--nvidia-green);
+      color: #000000;
+      border: none;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    button:hover {
+      background: var(--nvidia-green-hover);
+      box-shadow: 0 0 20px rgba(118, 185, 0, 0.4);
+    }
+
+    button:active { transform: translateY(1px); }
+    
+    button:disabled {
+      background: #333333;
+      color: #666666;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    #result {
+      margin-top: 40px;
+      padding: 30px;
+      border-radius: 6px;
+      text-align: center;
+      display: none;
+      border: 1px solid;
+    }
+
+    .low { 
+      background: rgba(118, 185, 0, 0.05); 
+      border-color: rgba(118, 185, 0, 0.3) !important; 
+    }
+    
+    .high { 
+      background: rgba(255, 59, 59, 0.05); 
+      border-color: rgba(255, 59, 59, 0.3) !important; 
+    }
+
+    #result h2 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .low h2 { color: var(--nvidia-green); }
+    .high h2 { color: var(--danger-color); }
+
+    #result p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 12px;
+    }
+
+    .prob-bar-container {
+      background: var(--input-bg);
+      border-radius: 4px;
+      height: 6px;
+      margin-top: 24px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .prob-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .low .prob-bar { background: var(--nvidia-green); }
+    .high .prob-bar { background: var(--danger-color); }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 8px;
+    }
+
+    .badge-low { 
+      background: rgba(118, 185, 0, 0.15); 
+      color: var(--nvidia-green); 
+    }
+    
+    .badge-high { 
+      background: rgba(255, 59, 59, 0.15); 
+      color: var(--danger-color); 
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #555555;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo-mark">
+        <span style="font-weight: 700; color: #000; font-size: 18px; letter-spacing: 0px;">HD</span>
+      </div>
+      <h1>Heart Disease Predictor</h1>
+      <p class="subtitle">AI-powered cardiovascular risk assessment system</p>
+    </div>
+
+    <div class="section-title">Patient Demographics</div>
+    <div class="grid">
+      <div class="field">
+        <label>Age</label>
+        <input type="number" id="age" placeholder="e.g. 55">
+      </div>
+      <div class="field">
+        <label>Sex (1 = Male, 0 = Female)</label>
+        <input type="number" id="sex" placeholder="0 or 1">
+      </div>
+    </div>
+
+    <div class="section-title">Cardiac Indicators</div>
+    <div class="grid">
+      <div class="field">
+        <label>Chest Pain Type (0-3)</label>
+        <input type="number" id="cp" placeholder="0 to 3">
+      </div>
+      <div class="field">
+        <label>Resting Blood Pressure</label>
+        <input type="number" id="trestbps" placeholder="e.g. 130">
+      </div>
+      <div class="field">
+        <label>Cholesterol</label>
+        <input type="number" id="chol" placeholder="e.g. 250">
+      </div>
+      <div class="field">
+        <label>Fasting Blood Sugar > 120 (1/0)</label>
+        <input type="number" id="fbs" placeholder="0 or 1">
+      </div>
+      <div class="field">
+        <label>Resting ECG (0-2)</label>
+        <input type="number" id="restecg" placeholder="0 to 2">
+      </div>
+      <div class="field">
+        <label>Max Heart Rate Achieved</label>
+        <input type="number" id="thalach" placeholder="e.g. 150">
+      </div>
+    </div>
+
+    <div class="section-title">Exercise & ST Data</div>
+    <div class="grid">
+      <div class="field">
+        <label>Exercise Induced Angina (1/0)</label>
+        <input type="number" id="exang" placeholder="0 or 1">
+      </div>
+      <div class="field">
+        <label>ST Depression (oldpeak)</label>
+        <input type="number" id="oldpeak" step="0.1" placeholder="e.g. 1.5">
+      </div>
+      <div class="field">
+        <label>Slope of ST Segment (0-2)</label>
+        <input type="number" id="slope" placeholder="0 to 2">
+      </div>
+      <div class="field">
+        <label>Major Vessels (0-3)</label>
+        <input type="number" id="ca" placeholder="0 to 3">
+      </div>
+      <div class="field full">
+        <label>Thal (1 = Normal, 2 = Fixed, 3 = Reversible)</label>
+        <input type="number" id="thal" placeholder="1, 2 or 3">
+      </div>
+    </div>
+
+    <button onclick="predict()" id="predict-btn">Analyse Risk</button>
+
+    <div id="result">
+      <h2 id="result-title"></h2>
+      <span id="result-badge" class="badge"></span>
+      <div class="prob-bar-container">
+        <div class="prob-bar" id="prob-bar" style="width:0%"></div>
+      </div>
+      <p id="result-prob"></p>
+    </div>
+
+    <div class="footer">Powered by XGBoost &middot; Flask API &middot; Built by Huzaib Wadoo</div>
+  </div>
+
+  <script>
+    async function predict() {
+      const features = [
+        +document.getElementById('age').value,
+        +document.getElementById('sex').value,
+        +document.getElementById('cp').value,
+        +document.getElementById('trestbps').value,
+        +document.getElementById('chol').value,
+        +document.getElementById('fbs').value,
+        +document.getElementById('restecg').value,
+        +document.getElementById('thalach').value,
+        +document.getElementById('exang').value,
+        +document.getElementById('oldpeak').value,
+        +document.getElementById('slope').value,
+        +document.getElementById('ca').value,
+        +document.getElementById('thal').value
+      ];
+
+      const btn = document.getElementById('predict-btn');
+      btn.innerText = 'Analysing...';
+      btn.disabled = true;
+
+      try {
+        const response = await fetch('https://heart-disease-predictor-1nir.onrender.com/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ features })
+        });
+
+        const data = await response.json();
+        const resultDiv = document.getElementById('result');
+        const badge = document.getElementById('result-badge');
+        resultDiv.style.display = 'block';
+
+        document.getElementById('prob-bar').style.width = data.probability + '%';
+
+        if (data.prediction === 1) {
+          resultDiv.className = 'high';
+          document.getElementById('result-title').innerText = 'High Risk Detected';
+          badge.innerText = 'SEEK MEDICAL ATTENTION';
+          badge.className = 'badge badge-high';
+        } else {
+          resultDiv.className = 'low';
+          document.getElementById('result-title').innerText = 'Low Risk Detected';
+          badge.innerText = 'HEALTHY INDICATORS';
+          badge.className = 'badge badge-low';
+        }
+        document.getElementById('result-prob').innerText = `Risk Probability: ${data.probability}%`;
+      } catch(e) {
+        alert('Error: Make sure the backend is running and accessible.');
+      }
+
+      btn.innerText = 'Analyse Risk';
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>
